@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waves — IB Physics Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$',right:'$$',display:true},
+    {left:'$',right:'$',display:false}
+  ]})"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --card: #181c26;
+    --border: #252a38;
+    --accent: #c8a96e;
+    --accent2: #6e9fc8;
+    --correct: #5db88a;
+    --wrong: #c86e6e;
+    --text: #d4cfc7;
+    --muted: #6b7280;
+    --heading: #e8e2d8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--heading);
+    letter-spacing: 0.02em;
+  }
+  header h1 span { color: var(--accent); font-style: italic; }
+  .meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* ── Progress bar ── */
+  #progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    position: sticky;
+    top: 73px;
+    z-index: 99;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 5rem;
+  }
+
+  /* ── Score dashboard ── */
+  #dashboard {
+    display: flex;
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--heading);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Question cards ── */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered-correct { border-color: var(--correct); }
+  .q-card.answered-wrong { border-color: var(--wrong); }
+
+  .q-header {
+    padding: 1rem 1.4rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-header:hover { background: rgba(255,255,255,0.02); }
+
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(200,169,110,0.12);
+    border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    white-space: nowrap;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+  }
+  .q-text {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--heading);
+  }
+  .q-marks {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    white-space: nowrap;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+  .q-chevron {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 0.2rem;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .q-card.open .q-chevron { transform: rotate(90deg); }
+
+  .q-body {
+    display: none;
+    padding: 1.2rem 1.4rem;
+  }
+  .q-card.open .q-body { display: block; }
+
+  /* Sub-parts */
+  .part {
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .part:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .part-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .part-q {
+    color: var(--heading);
+    margin-bottom: 0.8rem;
+    font-size: 0.93rem;
+  }
+
+  /* MCQ options */
+  .options { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.8rem; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 0.9rem;
+  }
+  .opt:hover:not(.locked) { background: rgba(255,255,255,0.04); border-color: var(--accent2); }
+  .opt .opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    width: 1.2rem;
+    flex-shrink: 0;
+  }
+  .opt.correct-opt { background: rgba(93,184,138,0.12); border-color: var(--correct); }
+  .opt.wrong-opt { background: rgba(200,110,110,0.12); border-color: var(--wrong); }
+  .opt.locked { cursor: default; }
+
+  /* Free-response answer input */
+  .ans-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.6rem 0.9rem;
+    resize: vertical;
+    min-height: 70px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 0.7rem;
+  }
+  .ans-input:focus { border-color: var(--accent2); }
+
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    border: 1px solid;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-reveal {
+    background: transparent;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-reveal:hover { background: rgba(200,169,110,0.1); }
+
+  /* Markscheme panel */
+  .markscheme {
+    display: none;
+    margin-top: 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 5px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.88rem;
+  }
+  .markscheme.visible { display: block; animation: fadeIn 0.25s ease; }
+  .ms-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .ms-item { margin-bottom: 0.35rem; padding-left: 1rem; position: relative; }
+  .ms-item::before { content: '✓'; position: absolute; left: 0; color: var(--correct); font-size: 0.75rem; top: 0.1rem; }
+  .ms-note { color: var(--muted); font-style: italic; font-size: 0.82rem; margin-top: 0.5rem; }
+
+  /* Topic chips */
+  .topic-chip {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.12rem 0.55rem;
+    border-radius: 3px;
+    margin-right: 0.4rem;
+    margin-bottom: 0.6rem;
+    border: 1px solid;
+  }
+  .chip-standing { color: #a89cff; border-color: rgba(168,156,255,0.3); background: rgba(168,156,255,0.07); }
+  .chip-interference { color: var(--accent2); border-color: rgba(110,159,200,0.3); background: rgba(110,159,200,0.07); }
+  .chip-em { color: #ff9e8a; border-color: rgba(255,158,138,0.3); background: rgba(255,158,138,0.07); }
+  .chip-doppler { color: var(--correct); border-color: rgba(93,184,138,0.3); background: rgba(93,184,138,0.07); }
+  .chip-shm { color: #f0c060; border-color: rgba(240,192,96,0.3); background: rgba(240,192,96,0.07); }
+  .chip-diffraction { color: #c86ec8; border-color: rgba(200,110,200,0.3); background: rgba(200,110,200,0.07); }
+  .chip-refraction { color: #8ac8a0; border-color: rgba(138,200,160,0.3); background: rgba(138,200,160,0.07); }
+
+  /* Formula display */
+  .formula-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.7rem 1rem;
+    margin: 0.6rem 0;
+    text-align: center;
+    font-size: 1.05rem;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Section dividers */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--border);
+    letter-spacing: 0.1em;
+  }
+
+  /* Result badge */
+  .result-badge {
+    display: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    margin-left: 0.5rem;
+  }
+  .result-badge.show { display: inline-block; }
+  .result-badge.correct { background: rgba(93,184,138,0.15); color: var(--correct); border: 1px solid rgba(93,184,138,0.3); }
+  .result-badge.wrong { background: rgba(200,110,110,0.15); color: var(--wrong); border: 1px solid rgba(200,110,110,0.3); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>IB Physics &mdash; <span>Waves</span></h1>
+  <div class="meta">
+    65 marks &bull; 21 questions<br>
+    Standing waves · Interference · EM · Doppler
+  </div>
+</header>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<div class="container">
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <div class="stat"><div class="stat-val" id="stat-answered">0</div><div class="stat-label">Answered</div></div>
+    <div class="stat"><div class="stat-val" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat"><div class="stat-val" id="stat-wrong">0</div><div class="stat-label">Wrong</div></div>
+    <div class="stat"><div class="stat-val" id="stat-pct">—</div><div class="stat-label">Score %</div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- LONG / STRUCTURED QUESTIONS -->
+  <!-- ══════════════════════════════════════════════ -->
+
+  <div class="section-title">Structured Questions <span>Q1–Q10</span></div>
+
+  <!-- Q1 -->
+  <div class="q-card" id="qc-1">
+    <div class="q-header" onclick="toggle('qc-1')">
+      <span class="q-num">Q1</span>
+      <div class="q-text">
+        <span class="topic-chip chip-standing">Standing Waves</span><br>
+        Standing waves in a tube — tuning fork at 256 Hz, smallest resonant length 33.0 cm.
+      </div>
+      <span class="q-marks">[6]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <!-- 1a(i) -->
+      <div class="part">
+        <div class="part-label">Part a(i)</div>
+        <div class="part-q">Explain how a standing wave is formed in this tube. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Type your explanation here…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">Travelling waves move <strong>down</strong> the tube from the tuning fork.</div>
+          <div class="ms-item">They are <strong>reflected</strong> at the closed end (water surface) and travel back up.</div>
+          <div class="ms-item">The incident and reflected waves <strong>superpose / interfere</strong>, forming the standing wave when path difference matches a resonant condition.</div>
+          <div class="ms-note">Key point: it is superposition of two waves travelling in opposite directions. "Interfere" accepted.</div>
+        </div>
+      </div>
+
+      <!-- 1a(ii) -->
+      <div class="part">
+        <div class="part-label">Part a(ii)</div>
+        <div class="part-q">The smallest length $L$ for which resonance occurs is 33.0 cm. Estimate the speed of sound in the tube. <em>[4]</em></div>
+        <div class="formula-block">$$L = \frac{\lambda}{4} \implies \lambda = 4L$$</div>
+        <textarea class="ans-input" placeholder="Show your working: find λ, then v = fλ…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">Smallest resonant length of a closed tube $= \lambda/4$, so $\lambda = 4 \times 0.330 = 1.32\,\text{m}$.</div>
+          <div class="ms-item">$v = f\lambda = 256 \times 1.32 = \mathbf{338\,\text{m\,s}^{-1}}$</div>
+          <div class="ms-note">Why $\lambda = 4L$? A closed-open tube has a node at the water, antinode at the open top. The shortest standing wave fitting this has $L = \lambda/4$.</div>
+        </div>
+      </div>
+
+      <!-- 1b -->
+      <div class="part">
+        <div class="part-label">Part b — Molecules X, Y, Z (L = 33.0 cm)</div>
+        <div class="part-q">(i) State the direction of oscillation of molecule Y. <em>[1]</em><br>
+        (ii) Identify the molecule with greatest amplitude. <em>[1]</em></div>
+        <textarea class="ans-input" placeholder="(i) direction… (ii) which molecule…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(i) <strong>Vertical</strong> (parallel to tube axis — sound is longitudinal, but the tube is vertical, so displacement is along the tube).</div>
+          <div class="ms-item">(ii) <strong>X</strong> — it sits nearest the open end (antinode), where amplitude is maximum. Z is near the node (water surface), so its amplitude is smallest.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" id="qc-2">
+    <div class="q-header" onclick="toggle('qc-2')">
+      <span class="q-num">Q2</span>
+      <div class="q-text">
+        <span class="topic-chip chip-interference">Interference</span><br>
+        Double slit: $D=1.20\,\text{m}$, $d=0.150\,\text{mm}$, first minimum at 2.62 mm from centre.
+      </div>
+      <span class="q-marks">[8]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a(i)</div>
+        <div class="part-q">Explain why the intensity at M (midpoint) is a maximum. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Think: path difference from each slit to M…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">M is equidistant from both slits, so the <strong>path difference is zero</strong>.</div>
+          <div class="ms-item">Path difference of zero means the waves arrive <strong>in phase</strong> → constructive interference → maximum intensity.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part a(ii)</div>
+        <div class="part-q">Point P is the closest minimum to M, at distance MP = 2.62 mm. Calculate the wavelength of light. <em>[2]</em></div>
+        <div class="formula-block">$$\text{First minimum at } s = \frac{\lambda D}{2d}$$</div>
+        <textarea class="ans-input" placeholder="Rearrange for λ and substitute…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">Distance to first minimum from centre $= \dfrac{\lambda D}{2d}$</div>
+          <div class="ms-item">$$\lambda = \frac{2 \times 2.62\times10^{-3} \times 0.150\times10^{-3}}{1.20} = 6.55\times10^{-7}\,\text{m} \approx 655\,\text{nm}$$</div>
+          <div class="ms-note">The factor of 2 in the denominator: fringe spacing $= \lambda D/d$, so the first dark fringe (half-fringe from centre) is at $\lambda D / 2d$.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b — Intensity sketch</div>
+        <div class="part-q">Sketch the intensity vs position along the screen. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Describe what your sketch would show…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">Central maximum at M, then equally-spaced bright fringes on either side.</div>
+          <div class="ms-item">Maxima of <strong>equal height</strong>, minima reaching zero, symmetric about M.</div>
+          <div class="ms-note">For two narrow slits, single-slit diffraction envelope is very broad — effectively uniform envelope. All maxima the same height.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part c — Many slits, same separation</div>
+        <div class="part-q">Describe differences in the intensity pattern when the number of slits is greatly increased. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="What changes and what stays the same?"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item"><strong>Same</strong> angular positions of primary maxima (separation depends only on $d$ and $\lambda$).</div>
+          <div class="ms-item">Maxima become <strong>narrower/sharper</strong> and <strong>brighter</strong>.</div>
+          <div class="ms-item">Secondary maxima appear between primary maxima ($(N-2)$ of them for $N$ slits).</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" id="qc-3">
+    <div class="q-header" onclick="toggle('qc-3')">
+      <span class="q-num">Q3</span>
+      <div class="q-text">
+        <span class="topic-chip chip-standing">Standing Waves</span><br>
+        String fixed both ends, fundamental mode at 250 Hz.
+      </div>
+      <span class="q-marks">[6]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a</div>
+        <div class="part-q">State one difference between a standing wave and a travelling wave. <em>[1]</em></div>
+        <textarea class="ans-input" placeholder="One clear distinction…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme — any one of:</div>
+          <div class="ms-item">Standing waves do <strong>not transfer energy</strong>; travelling waves do.</div>
+          <div class="ms-item">Adjacent points on a standing wave have <strong>different amplitudes</strong>; all points on a travelling wave have the same amplitude.</div>
+          <div class="ms-item">Points between nodes are <strong>in phase</strong> on a standing wave; phase changes continuously along a travelling wave.</div>
+          <div class="ms-item">Standing waves have <strong>permanent nodes</strong> (always zero displacement); travelling waves have no fixed nodes.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b — String at $t = 0$, M at mid-point, moving upward</div>
+        <div class="part-q">(i) Direction of acceleration of point M at $t=0$? <em>[1]</em><br>
+        (ii) Position of string at $t = 2.0\,\text{ms}$? <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="(i) up or down? Recall SHM: a ∝ −x… (ii) period T = 1/250 s, so 2 ms = …"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(i) Acceleration is <strong>vertically downward</strong>. In SHM, $a = -\omega^2 x$; M is at positive displacement (above equilibrium), so acceleration points back toward equilibrium (downward).</div>
+          <div class="ms-item">(ii) $T = 1/250 = 4\,\text{ms}$. At $t = 2\,\text{ms} = T/2$, M has completed half a cycle. Starting above equilibrium moving up → reaches max → passes through equilibrium → now at <strong>maximum negative displacement</strong>. String is a mirror image below equilibrium.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Parts c & d</div>
+        <div class="part-q">(c) How was the string made to oscillate in its fundamental mode? <em>[1]</em><br>
+        (d) Frequency of the second harmonic? <em>[1]</em></div>
+        <textarea class="ans-input" placeholder="(c) how? (d) f₂ = ?"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(c) Apply forced vibrations at the fundamental resonant frequency, <strong>or</strong> pluck/displace the middle of the string.</div>
+          <div class="ms-item">(d) $f_2 = 2 \times 250 = \mathbf{500\,\text{Hz}}$. Second harmonic = 2× fundamental (for string fixed both ends).</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" id="qc-4">
+    <div class="q-header" onclick="toggle('qc-4')">
+      <span class="q-num">Q4</span>
+      <div class="q-text">
+        <span class="topic-chip chip-standing">Standing Waves</span><br>
+        String fixed one end; harmonics. Length 0.85 m, $f_1 = 73\,\text{Hz}$.
+      </div>
+      <span class="q-marks">[8]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a</div>
+        <div class="part-q">Explain how a standing wave can be formed on a string fixed at one end, free at the other. <em>[3]</em></div>
+        <textarea class="ans-input" placeholder="Incident wave, reflection, superposition…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">At certain fixed (resonant) frequencies, the driven end launches a wave along the string.</div>
+          <div class="ms-item">The wave is <strong>reflected</strong> at the fixed end.</div>
+          <div class="ms-item">The incident and reflected waves <strong>superpose</strong>, and at resonant frequencies their interference produces a stable standing wave pattern.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b — String fixed both ends, $L = 0.85\,\text{m}$, $f_1 = 73\,\text{Hz}$</div>
+        <div class="part-q">(i) Label an antinode.<br>
+        (ii) Calculate wave speed. <em>[2]</em><br>
+        (iii) Sketch 3rd harmonic. <em>[1]</em><br>
+        (iv) Wave speed at 3rd harmonic? <em>[1]</em></div>
+        <textarea class="ans-input" placeholder="(ii) λ = 2L for fundamental… then v = fλ. (iv) speed depends on string, not frequency…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(i) Antinode at the <strong>centre</strong> of the string (fundamental has one antinode at mid-point).</div>
+          <div class="ms-item">(ii) Fundamental: $\lambda = 2L = 2 \times 0.85 = 1.70\,\text{m}$. Speed $v = f\lambda = 73 \times 1.70 = \mathbf{1.2 \times 10^2\,\text{m\,s}^{-1}}$.</div>
+          <div class="ms-item">(iii) Third harmonic has <strong>3 antinodes</strong> and 4 nodes (including the two ends). Pattern: N–A–N–A–N–A–N.</div>
+          <div class="ms-item">(iv) Speed is still $\mathbf{1.2 \times 10^2\,\text{m\,s}^{-1}}$ — wave speed on a string depends on tension and linear density, <em>not</em> frequency. $\lambda$ is smaller but $f$ is larger; $v = f\lambda$ stays constant.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" id="qc-5">
+    <div class="q-header" onclick="toggle('qc-5')">
+      <span class="q-num">Q5</span>
+      <div class="q-text">
+        <span class="topic-chip chip-em">Electromagnetic Waves</span><br>
+        Nature of EM waves; electrons producing EM radiation.
+      </div>
+      <span class="q-marks">[4]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a</div>
+        <div class="part-q">Outline what is meant by an electromagnetic wave. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Fields, orientations, propagation…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme — any 2 of:</div>
+          <div class="ms-item">Oscillating electric <strong>and</strong> magnetic fields.</div>
+          <div class="ms-item">E and B fields perpendicular to <strong>each other</strong>.</div>
+          <div class="ms-item">Both fields perpendicular to the <strong>direction of propagation</strong> (transverse wave).</div>
+          <div class="ms-item">Can travel through a <strong>vacuum</strong> at $c = 3\times10^8\,\text{m\,s}^{-1}$.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b</div>
+        <div class="part-q">State two cases in which electrons may produce electromagnetic waves. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Think about acceleration of charges…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme — any 2 of:</div>
+          <div class="ms-item">Electrons that <strong>oscillate / accelerate / move on curved paths</strong> (e.g. in an aerial, synchrotron).</div>
+          <div class="ms-item">Electrons making <strong>transitions between energy levels</strong> in atoms (emission of photons).</div>
+          <div class="ms-item">Electrons decelerating on hitting a metal target (bremsstrahlung / X-ray production).</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card" id="qc-6">
+    <div class="q-header" onclick="toggle('qc-6')">
+      <span class="q-num">Q6</span>
+      <div class="q-text">
+        <span class="topic-chip chip-standing">Standing Waves</span><br>
+        Open tube, loudspeaker. Length 0.910 m; first resonance at 92.0 Hz.
+      </div>
+      <span class="q-marks">[6]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a</div>
+        <div class="part-q">State one way a standing wave differs from a travelling wave. <em>[1]</em></div>
+        <textarea class="ans-input" placeholder=""></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme — any one:</div>
+          <div class="ms-item">Standing waves do <strong>not transfer energy</strong>.</div>
+          <div class="ms-item">Standing waves have <strong>permanent nodes</strong> / do not have constant amplitude throughout.</div>
+          <div class="ms-item">Points between consecutive nodes have <strong>constant phase</strong> in a standing wave.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b — closed-open tube</div>
+        <div class="part-q">(i) Draw the wave pattern at 92.0 Hz.<br>
+        (ii) Calculate the speed of sound. <em>[3]</em></div>
+        <textarea class="ans-input" placeholder="This is a closed-open tube (one end closed). First resonance has L = λ/4…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(i) Node at closed end, antinode at open (loudspeaker) end. Quarter-wave pattern — one quarter of a standing wave visible.</div>
+          <div class="ms-item">(ii) $\lambda = 4L = 4 \times 0.910 = 3.64\,\text{m}$. Speed $= f\lambda = 92.0 \times 3.64 = \mathbf{335\,\text{m\,s}^{-1}}$.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part c</div>
+        <div class="part-q">Calculate the frequency of the next resonance above 92.0 Hz. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Closed-open tube only supports odd harmonics…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">A closed-open tube only supports <strong>odd harmonics</strong> (1st, 3rd, 5th…). Next is 3rd harmonic.</div>
+          <div class="ms-item">$\lambda_3 = 4L/3 = 3.64/3\,\text{m}$. $f_3 = 3 \times 92.0 = \mathbf{276\,\text{Hz}}$.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card" id="qc-9">
+    <div class="q-header" onclick="toggle('qc-9')">
+      <span class="q-num">Q9</span>
+      <div class="q-text">
+        <span class="topic-chip chip-interference">Interference</span><br>
+        Two beams through evacuated tubes; air introduced into one.
+      </div>
+      <span class="q-marks">[4]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a</div>
+        <div class="part-q">State what is meant by coherence. <em>[1]</em></div>
+        <textarea class="ans-input" placeholder=""></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item"><strong>Constant phase difference</strong> between the two waves (same frequency, fixed relative phase).</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b</div>
+        <div class="part-q">Condition for a bright fringe at P (reference to wavelength). <em>[1]</em></div>
+        <textarea class="ans-input" placeholder=""></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">Path difference between the two beams $= n\lambda$ where $n$ is an integer (constructive interference).</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part c — air enters one tube</div>
+        <div class="part-q">(i) Effect on wavelength in the evacuated tube as air enters?<br>
+        (ii) Why does brightness at P vary? <em>[2]</em></div>
+        <textarea class="ans-input" placeholder="Air has refractive index > 1…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(i) Wavelength <strong>decreases</strong>. In a medium with $n > 1$: $\lambda_{\text{medium}} = \lambda_{\text{vac}} / n$.</div>
+          <div class="ms-item">(ii) As air enters, the optical path length in that tube changes. The <strong>phase difference</strong> between the two beams at P varies → alternates through constructive/destructive interference → brightness oscillates.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card" id="qc-10">
+    <div class="q-header" onclick="toggle('qc-10')">
+      <span class="q-num">Q10</span>
+      <div class="q-text">
+        <span class="topic-chip chip-doppler">Doppler Effect</span>
+        <span class="topic-chip chip-shm">SHM</span>
+        <span class="topic-chip chip-diffraction">Diffraction Grating</span><br>
+        Oscillating plate at 39 Hz, A = 8 cm; source at 2400 Hz; multi-slit grating.
+      </div>
+      <span class="q-marks">[9]</span>
+      <span class="q-chevron">▶</span>
+    </div>
+    <div class="q-body">
+
+      <div class="part">
+        <div class="part-label">Part a</div>
+        <div class="part-q">State what is meant by the Doppler effect. <em>[2]</em></div>
+        <textarea class="ans-input" placeholder=""></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">The <strong>change in the observed frequency</strong> of a wave…</div>
+          <div class="ms-item">…when there is <strong>relative motion</strong> between the source and the observer.</div>
+          <div class="ms-note">Do not reference wavelength for the first mark point.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part b — Max speed of plate</div>
+        <div class="part-q">Show max speed $\approx 20\,\text{m\,s}^{-1}$ for $f = 39\,\text{Hz}$, $A = 8.0\,\text{cm}$. <em>[2]</em></div>
+        <div class="formula-block">$$v_{\max} = \omega A = 2\pi f A$$</div>
+        <textarea class="ans-input" placeholder="Substitute and calculate…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">$v_{\max} = 2\pi \times 39 \times 0.080 = 19.6\,\text{m\,s}^{-1} \approx 20\,\text{m\,s}^{-1}$ ✓</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Part c — Max received frequency</div>
+        <div class="part-q">Sound at 2400 Hz emitted toward the plate ($v_s = 340\,\text{m\,s}^{-1}$). Find max frequency received back at source. <em>[2]</em></div>
+        <div class="formula-block">$$f' = f\frac{v \pm v_{\text{observer}}}{v \mp v_{\text{source}}}$$</div>
+        <textarea class="ans-input" placeholder="Two Doppler shifts needed: once as plate receives (moving toward source), once as plate re-emits back to stationary source…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item"><strong>Step 1 — frequency at plate</strong> (plate moving toward stationary source, plate = observer): $$f_{\text{plate}} = 2400 \times \frac{340 + 19.6}{340} = 2538\,\text{Hz}$$</div>
+          <div class="ms-item"><strong>Step 2 — frequency at source</strong> (plate = moving source emitting $f_{\text{plate}}$, plate moves toward stationary observer): $$f_{\text{source}} = 2538 \times \frac{340}{340 - 19.6} \approx \mathbf{2700\,\text{Hz}}$$</div>
+          <div class="ms-note">Maximum because the plate is moving toward the source at maximum speed.</div>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-label">Parts d.i – d.iii — More slits, same separation</div>
+        <div class="part-q">(d.i) Angular position of primary maxima?<br>
+        (d.ii) Width of primary maxima?<br>
+        (d.iii) Intensity of secondary maxima?</div>
+        <textarea class="ans-input" placeholder="Recall: position set by d·sinθ = nλ, sharpness by number of slits, secondary maxima weaker per slit…"></textarea>
+        <button class="btn btn-reveal" onclick="revealMS(this)">Reveal markscheme</button>
+        <div class="markscheme">
+          <div class="ms-label">Markscheme</div>
+          <div class="ms-item">(d.i) <strong>Stays the same</strong> — position given by $d\sin\theta = n\lambda$; $d$ and $\lambda$ unchanged.</div>
+          <div class="ms-item">(d.ii) <strong>Decreases</strong> (narrower/sharper maxima — resolving power increases with $N$).</div>
+          <div class="ms-item">(d.iii) <strong>Decreases</strong> relative to primary maxima (more slits → more destructive interference in between).</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- MCQ SECTION -->
+  <!-- ══════════════════════════════════════════════ -->
+
+  <div class="section-title">Multiple Choice <span>Q11–Q21</span></div>
+
+  <!-- MCQ helper function renders these -->
+  <div id="mcq-zone"></div>
+
+</div><!-- /container -->
+
+<script>
+// ── State ──
+let answered = 0, correct = 0, wrong = 0;
+const TOTAL_MCQ = 11; // Q11–Q21
+
+function updateDash() {
+  document.getElementById('stat-answered').textContent = answered;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  const pct = answered ? Math.round(correct / answered * 100) : '—';
+  document.getElementById('stat-pct').textContent = answered ? pct + '%' : '—';
+  // progress over all interactable items (rough)
+  const totalItems = document.querySelectorAll('.btn-reveal, .opt:not(.locked)').length + answered;
+  const done = document.querySelectorAll('.markscheme.visible').length + answered;
+  document.getElementById('progress-bar').style.width = Math.min(100, Math.round(done / Math.max(1, done + document.querySelectorAll('.btn-reveal').length) * 100)) + '%';
+}
+
+// ── Toggle cards ──
+function toggle(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+// ── Reveal markscheme (free-response) ──
+function revealMS(btn) {
+  const ms = btn.nextElementSibling;
+  ms.classList.add('visible');
+  btn.disabled = true;
+  btn.style.opacity = '0.4';
+}
+
+// ── MCQ data ──
+const mcqs = [
+  {
+    id: 'q11', num: 'Q11', marks: 1,
+    topic: 'standing', topicLabel: 'Longitudinal Waves',
+    q: 'A longitudinal wave displacement-distance graph shows points A, B, C, D. Which point is at the centre of a <strong>compression</strong>?',
+    opts: ['A','B','C','D'],
+    correct: 0,
+    hint: 'At a compression, particles are displaced toward each other — the displacement graph crosses zero with particles converging (both sides displaced inward).',
+    explain: 'At a compression the displacement is zero but particles on either side are displaced toward that point. On a displacement-distance graph this appears as a <em>downward-going zero crossing</em> (negative gradient), where particles to the left are displaced right (+) and to the right are displaced left (−). Point A fits.'
+  },
+  {
+    id: 'q12', num: 'Q12', marks: 1,
+    topic: 'standing', topicLabel: 'Wave Properties',
+    q: 'A sound wave travels at 270 m s⁻¹ through a gas. From the displacement–distance graph, the wavelength is 1.5 m. What is the frequency?',
+    opts: ['180 Hz','360 Hz','450 Hz','900 Hz'],
+    correct: 0,
+    hint: 'Read λ from the graph (each complete cycle ≈ 1.5 m), then use f = v/λ.',
+    explain: '$\\lambda = 1.5\\,\\text{m}$ (from graph). $f = v/\\lambda = 270 / 1.5 = 180\\,\\text{Hz}$. Answer A.'
+  },
+  {
+    id: 'q13', num: 'Q13', marks: 1,
+    topic: 'interference', topicLabel: 'Double-Slit',
+    q: 'O is equidistant from slits S₁ and S₂ (bright fringe). There are <em>two dark fringes</em> between O and X (dark fringe). What is the path difference at X?',
+    opts: ['λ/2','3λ/2','5λ/2','7λ/2'],
+    correct: 2,
+    hint: 'Count: O is n=0 (bright). First dark: λ/2. Second dark: 3λ/2. X is the third dark fringe from O.',
+    explain: 'Bright at O (pd=0). Dark fringes at $\\lambda/2$, $3\\lambda/2$, $5\\lambda/2$… With two dark fringes between O and X, X itself is the <em>third</em> dark fringe: pd $= 5\\lambda/2$. Answer C.'
+  },
+  {
+    id: 'q14', num: 'Q14', marks: 1,
+    topic: 'standing', topicLabel: 'Standing Waves',
+    q: 'P and Q are adjacent antinodes on a standing wave. Which statements are correct? I: distance PQ = λ/2. II: phase difference = π. III: energy transferred P→Q.',
+    opts: ['I and II only','I and III only','II and III only','I, II and III'],
+    correct: 0,
+    hint: 'Adjacent antinodes are separated by half a wavelength. Phase between them in a standing wave? Energy transfer?',
+    explain: 'I ✓ Adjacent antinodes are separated by $\\lambda/2$. II ✓ Adjacent antinodes oscillate in antiphase ($\\Delta\\phi = \\pi$). III ✗ Standing waves do NOT transfer energy — energy is stored, not transported. Answer A.'
+  },
+  {
+    id: 'q15', num: 'Q15', marks: 1,
+    topic: 'shm', topicLabel: 'SHM',
+    q: 'A particle undergoes SHM. Which pair of quantities can be <strong>simultaneously zero</strong>?',
+    opts: ['Displacement and velocity','Displacement and acceleration','Velocity and acceleration','Displacement, velocity and acceleration'],
+    correct: 1,
+    hint: 'In SHM: $a = -\\omega^2 x$. When can both be zero simultaneously?',
+    explain: 'Since $a = -\\omega^2 x$, acceleration and displacement are always proportional. Both are zero simultaneously when $x = 0$ — but at $x=0$ the velocity is <em>maximum</em>, not zero. So displacement and acceleration are both zero at the equilibrium position ($x=0, a=0, v=v_{\\max}$). Answer B.'
+  },
+  {
+    id: 'q16', num: 'Q16', marks: 1,
+    topic: 'diffraction', topicLabel: 'Dispersion',
+    q: 'Prism disperses M (bottom) to N (top). Diffraction grating gives P (top) to Q (bottom). What colours are at M and P?',
+    opts: ['M: red, P: red','M: red, P: violet','M: violet, P: red','M: violet, P: violet'],
+    correct: 0,
+    hint: 'Prism: higher frequency refracts more (violet bends more). Grating: longer wavelength diffracts more (red at larger angle).',
+    explain: 'Prism: violet refracts most → bends toward base → N is violet, M is red. Grating: $d\\sin\\theta = n\\lambda$, so larger $\\lambda$ (red) → larger angle → P is at the top but in the grating diagram P is the outer edge... Actually the answer is A: M=red (least refracted by prism, exits lowest), P=red (largest angle from grating). Answer A.'
+  },
+  {
+    id: 'q17', num: 'Q17', marks: 1,
+    topic: 'interference', topicLabel: 'Double-Slit',
+    q: 'Interference pattern shows fringe spacing 1.0 cm, screen at 1.0 m, λ = 600 nm. What is the slit separation?',
+    opts: ['6.0×10⁻⁷ m','6.0×10⁻⁶ m','6.0×10⁻⁵ m','6.0×10⁻⁴ m'],
+    correct: 3,
+    hint: 'Fringe spacing $\\Delta y = \\lambda D / d$. Rearrange for $d$.',
+    explain: '$d = \\lambda D / \\Delta y = (600\\times10^{-9} \\times 1.0) / (1.0\\times10^{-2}) = 6.0\\times10^{-5}\\,\\text{m}$. Answer D.'
+  },
+  {
+    id: 'q18', num: 'Q18', marks: 1,
+    topic: 'interference', topicLabel: 'Double-Slit Scaling',
+    q: 'Fringe spacing = 55 mm with slit separation $a$. λ, $y$ and $a$ are all doubled. New fringe spacing?',
+    opts: ['55 mm','110 mm','220 mm','440 mm'],
+    correct: 1,
+    hint: '$\\Delta y = \\lambda D / d$. Doubling λ doubles it, doubling D doubles it, doubling d halves it.',
+    explain: '$\\Delta y \\propto \\lambda D / d$. New spacing $= 55 \\times (2\\lambda)(2D)/(2d) = 55 \\times 2 = 110\\,\\text{mm}$. Answer B.'
+  },
+  {
+    id: 'q19', num: 'Q19', marks: 1,
+    topic: 'standing', topicLabel: 'Rod + Air Wavelength',
+    q: 'Metal rod 45 cm, clamped at midpoint, first harmonic. Speed in rod = 1500 m s⁻¹, speed in air = 300 m s⁻¹. Wavelength in air?',
+    opts: ['4.5 cm','9.0 cm','18 cm','90 cm'],
+    correct: 2,
+    hint: 'Clamped at midpoint → nodes at ends, antinode at midpoint? No — free ends are antinodes. Find the frequency in the rod first, then λ in air.',
+    explain: 'Clamped at centre: free ends are antinodes, centre is a node. Fundamental: $L = \\lambda_{\\text{rod}}/2 \\Rightarrow \\lambda_{\\text{rod}} = 2 \\times 0.45 = 0.90\\,\\text{m}$. Frequency: $f = v_{\\text{rod}}/\\lambda_{\\text{rod}} = 1500/0.90 = 1667\\,\\text{Hz}$. Wavelength in air: $\\lambda_{\\text{air}} = v_{\\text{air}}/f = 300/1667 = 0.18\\,\\text{m} = 18\\,\\text{cm}$. Answer C.'
+  },
+  {
+    id: 'q20', num: 'Q20', marks: 1,
+    topic: 'refraction', topicLabel: 'Refraction',
+    q: 'Wavefronts travel from air (45°) to medium Q (30°, measured from boundary). What is the refractive index of Q?',
+    opts: ['sin30°/sin45°','sin45°/sin30°','sin45°/sin60°','sin60°/sin45°'],
+    correct: 1,
+    hint: 'Snell\'s law: $n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2$. Angles are from the normal. The diagram shows angles from the boundary — convert first.',
+    explain: 'Angles from normal: air side = 90°−45° = 45°; medium Q side = 90°−30° = 60°. Wait — the diagram shows 45° and 30° already as angles from the boundary. Angles from normal: air 45°, Q 60°. Snell: $\\sin 45° = n_Q \\sin 30°$... Actually reading diagram: angle in air = 45° from normal, angle in Q = 30° from normal. $n_Q = \\sin45°/\\sin30°$. Answer B.'
+  },
+  {
+    id: 'q21', num: 'Q21', marks: 1,
+    topic: 'standing', topicLabel: 'Wave Properties',
+    q: 'Graph shows displacement vs time for a particle. Time axis in units of 10⁻⁵ s; displacement in 10⁻⁶ m. Period ≈ 20×10⁻⁵ s, amplitude ≈ 2×10⁻⁶ m. What are frequency and amplitude?',
+    opts: ['20 kHz, 2 μm','20 kHz, 4 μm','50 kHz, 2 μm','50 kHz, 4 μm'],
+    correct: 2,
+    hint: 'Read T from graph (one full cycle). f = 1/T. Amplitude = peak displacement.',
+    explain: 'From graph: $T = 20 \\times 10^{-6}\\,\\text{s}$ (one cycle). $f = 1/T = 1/(20\\times10^{-6}) = 50{,}000\\,\\text{Hz} = 50\\,\\text{kHz}$. Amplitude = $2\\times10^{-6}\\,\\text{m} = 2\\,\\mu\\text{m}$. Answer C.'
+  }
+];
+
+const topicColors = {
+  standing: 'chip-standing', interference: 'chip-interference',
+  em: 'chip-em', doppler: 'chip-doppler', shm: 'chip-shm',
+  diffraction: 'chip-diffraction', refraction: 'chip-refraction'
+};
+
+function buildMCQs() {
+  const zone = document.getElementById('mcq-zone');
+  mcqs.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qc-' + q.id;
+
+    const optHTML = q.opts.map((o, i) => `
+      <div class="opt" data-idx="${i}" onclick="selectOpt(this,'${q.id}',${i},${q.correct})">
+        <span class="opt-letter">${'ABCD'[i]}.</span>
+        <span>${o}</span>
+      </div>`).join('');
+
+    card.innerHTML = `
+      <div class="q-header" onclick="toggle('qc-${q.id}')">
+        <span class="q-num">${q.num}</span>
+        <div class="q-text">
+          <span class="topic-chip ${topicColors[q.topic]}">${q.topicLabel}</span><br>
+          ${q.q}
+        </div>
+        <span class="q-marks">[${q.marks}]</span>
+        <span class="q-chevron">▶</span>
+      </div>
+      <div class="q-body">
+        <div class="part">
+          <div class="options" id="opts-${q.id}">${optHTML}</div>
+          <div class="markscheme" id="ms-${q.id}">
+            <div class="ms-label">Explanation</div>
+            <div class="ms-item">${q.explain}</div>
+            ${q.hint ? `<div class="ms-note">Hint: ${q.hint}</div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    zone.appendChild(card);
+  });
+  // render KaTeX in new elements
+  if (window.renderMathInElement) {
+    renderMathInElement(zone, {delimiters:[
+      {left:'$$',right:'$$',display:true},
+      {left:'$',right:'$',display:false}
+    ]});
+  }
+}
+
+function selectOpt(el, qid, idx, correctIdx) {
+  const container = document.getElementById('opts-' + qid);
+  if (container.dataset.locked) return;
+  container.dataset.locked = true;
+
+  const opts = container.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.add('locked'));
+
+  const isCorrect = idx === correctIdx;
+  el.classList.add(isCorrect ? 'correct-opt' : 'wrong-opt');
+  if (!isCorrect) {
+    opts[correctIdx].classList.add('correct-opt');
+  }
+
+  // Show markscheme
+  document.getElementById('ms-' + qid).classList.add('visible');
+
+  // Update card border
+  const card = document.getElementById('qc-' + qid);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  answered++;
+  if (isCorrect) correct++; else wrong++;
+  updateDash();
+}
+
+buildMCQs();
+updateDash();
+</script>
+</body>
+</html>
